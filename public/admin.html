@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -177,8 +178,15 @@
     }
 
     @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.5;
+      }
     }
 
     .back-link {
@@ -203,10 +211,11 @@
     }
   </style>
 </head>
+
 <body>
   <div class="container">
     <a href="/" class="back-link">← Back to Leaderboard</a>
-    
+
     <h1>🔧 Admin Panel</h1>
 
     <div class="card">
@@ -251,11 +260,20 @@
   <script>
     let refreshInterval;
 
+    // Global error handler
+    window.addEventListener('error', (event) => {
+      console.error('Global error:', event.error);
+      const statusDiv = document.getElementById('actionStatus');
+      if (statusDiv) {
+        statusDiv.innerHTML = `<div style="color: #e74c3c; margin-top: 0.5rem;">Error: ${escapeHtml(event.error?.message || 'Unknown error')}</div>`;
+      }
+    });
+
     // Load all data on page load
     document.addEventListener('DOMContentLoaded', () => {
       loadInfo();
       loadLogs();
-      
+
       // Auto-refresh every 5 seconds
       refreshInterval = setInterval(() => {
         loadInfo();
@@ -266,28 +284,33 @@
     async function loadInfo() {
       try {
         const response = await fetch('/api/admin/info');
-        
+
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
         }
-        
+
         const text = await response.text();
         if (!text) {
           throw new Error('Empty response');
         }
-        
+
         const data = JSON.parse(text);
+
+        // Validate data structure
+        if (!data || !data.environment || !data.config || !data.data || !data.scheduler) {
+          throw new Error('Invalid data structure received');
+        }
 
         // System Info
         document.getElementById('systemInfo').innerHTML = `
           <div class="info-grid">
             <div class="info-item">
               <div class="info-label">Node Version</div>
-              <div class="info-value">${data.environment.nodeVersion}</div>
+              <div class="info-value">${data.environment.nodeVersion || 'Unknown'}</div>
             </div>
             <div class="info-item">
               <div class="info-label">Platform</div>
-              <div class="info-value">${data.environment.platform}</div>
+              <div class="info-value">${data.environment.platform || 'Unknown'}</div>
             </div>
             <div class="info-item">
               <div class="info-label">Environment</div>
@@ -295,7 +318,7 @@
             </div>
             <div class="info-item">
               <div class="info-label">Uptime</div>
-              <div class="info-value">${Math.floor(data.environment.uptime / 60)} minutes</div>
+              <div class="info-value">${data.environment.uptime ? Math.floor(data.environment.uptime / 60) + ' minutes' : 'Unknown'}</div>
             </div>
           </div>
         `;
@@ -305,28 +328,27 @@
           <div class="info-grid">
             <div class="info-item">
               <div class="info-label">Repository</div>
-              <div class="info-value">${data.config.repo}</div>
+              <div class="info-value">${data.config.repo || 'Not configured'}</div>
             </div>
             <div class="info-item">
               <div class="info-label">Start Date</div>
-              <div class="info-value">${data.config.startDate}</div>
+              <div class="info-value">${data.config.startDate || 'Not set'}</div>
             </div>
             <div class="info-item">
               <div class="info-label">Port</div>
-              <div class="info-value">${data.config.port}</div>
+              <div class="info-value">${data.config.port || 'Unknown'}</div>
             </div>
             <div class="info-item">
               <div class="info-label">GitHub Token</div>
               <div class="info-value ${data.config.tokenConfigured ? 'success' : 'error'}">
                 ${data.config.tokenConfigured ? '✓ Configured' : '✗ Missing'}
-                ${data.config.tokenPrefix ? '<br><small>' + data.config.tokenPrefix + '</small>' : ''}
+                ${data.config.tokenPrefix ? '<br><small>' + escapeHtml(data.config.tokenPrefix) + '</small>' : ''}
               </div>
             </div>
           </div>
         `;
 
         // Data Info
-        const hasData = data.data.fileExists && data.data.lastUpdated;
         document.getElementById('dataInfo').innerHTML = `
           <div class="info-grid">
             <div class="info-item">
@@ -353,56 +375,61 @@
             </div>
             <div class="info-item">
               <div class="info-label">Daily Contributors</div>
-              <div class="info-value">${data.data.dailyCount}</div>
+              <div class="info-value">${data.data.dailyCount || 0}</div>
             </div>
             <div class="info-item">
               <div class="info-label">Weekly Contributors</div>
-              <div class="info-value">${data.data.weeklyCount}</div>
+              <div class="info-value">${data.data.weeklyCount || 0}</div>
             </div>
             <div class="info-item">
               <div class="info-label">Monthly Contributors</div>
-              <div class="info-value">${data.data.monthlyCount}</div>
+              <div class="info-value">${data.data.monthlyCount || 0}</div>
             </div>
             <div class="info-item">
               <div class="info-label">Overall Contributors</div>
-              <div class="info-value">${data.data.overallCount}</div>
+              <div class="info-value">${data.data.overallCount || 0}</div>
             </div>
           </div>
         `;
 
         // Update refresh button state
         const refreshBtn = document.getElementById('refreshBtn');
-        if (data.scheduler.isRefreshing) {
-          refreshBtn.disabled = true;
-          refreshBtn.textContent = '⏳ Refreshing...';
-        } else {
-          refreshBtn.disabled = false;
-          refreshBtn.textContent = '🔄 Refresh Data Now';
+        if (refreshBtn) {
+          if (data.scheduler && data.scheduler.isRefreshing) {
+            refreshBtn.disabled = true;
+            refreshBtn.textContent = '⏳ Refreshing...';
+          } else {
+            refreshBtn.disabled = false;
+            refreshBtn.textContent = '🔄 Refresh Data Now';
+          }
         }
 
       } catch (error) {
         console.error('Error loading info:', error);
-        document.getElementById('systemInfo').innerHTML = '<div class="error">Failed to load system info</div>';
+        const errorMsg = error.message || 'Unknown error';
+        document.getElementById('systemInfo').innerHTML = `<div style="color: #e74c3c; padding: 1rem;">Failed to load system info: ${escapeHtml(errorMsg)}</div>`;
+        document.getElementById('configInfo').innerHTML = `<div style="color: #e74c3c; padding: 1rem;">Failed to load config</div>`;
+        document.getElementById('dataInfo').innerHTML = `<div style="color: #e74c3c; padding: 1rem;">Failed to load data status</div>`;
       }
     }
 
     async function loadLogs() {
       try {
         const response = await fetch('/api/admin/logs');
-        
+
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
         }
-        
+
         const text = await response.text();
         if (!text) {
           return; // Skip if empty
         }
-        
+
         const data = JSON.parse(text);
 
         const logsContainer = document.getElementById('logsContainer');
-        
+
         if (data.logs.length === 0) {
           logsContainer.innerHTML = '<div class="loading">No logs yet</div>';
           return;
@@ -428,18 +455,18 @@
     async function triggerRefresh() {
       const refreshBtn = document.getElementById('refreshBtn');
       const statusDiv = document.getElementById('actionStatus');
-      
+
       try {
         refreshBtn.disabled = true;
         refreshBtn.textContent = '⏳ Starting refresh...';
-        
-        const response = await fetch('/api/admin/refresh', { 
+
+        const response = await fetch('/api/admin/refresh', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
           }
         });
-        
+
         const text = await response.text();
         const data = text ? JSON.parse(text) : {};
 
@@ -447,7 +474,8 @@
           statusDiv.innerHTML = '<div style="color: #27ae60; margin-top: 0.5rem;">✓ Refresh started! Check logs below for progress.</div>';
           setTimeout(() => statusDiv.innerHTML = '', 5000);
         } else {
-          statusDiv.innerHTML = `<div style="color: #e74c3c; margin-top: 0.5rem;">✗ Error: ${data.error}</div>`;
+          const errorMsg = data.error || `HTTP ${response.status}`;
+          statusDiv.innerHTML = `<div style="color: #e74c3c; margin-top: 0.5rem;">✗ Error: ${escapeHtml(errorMsg)}</div>`;
           refreshBtn.disabled = false;
           refreshBtn.textContent = '🔄 Refresh Data Now';
         }
@@ -457,7 +485,9 @@
         loadLogs();
 
       } catch (error) {
-        statusDiv.innerHTML = `<div style="color: #e74c3c; margin-top: 0.5rem;">✗ Error: ${error.message}</div>`;
+        console.error('Error triggering refresh:', error);
+        const errorMsg = error.message || 'Unknown error';
+        statusDiv.innerHTML = `<div style="color: #e74c3c; margin-top: 0.5rem;">✗ Error: ${escapeHtml(errorMsg)}</div>`;
         refreshBtn.disabled = false;
         refreshBtn.textContent = '🔄 Refresh Data Now';
       }
@@ -470,4 +500,5 @@
     }
   </script>
 </body>
+
 </html>
