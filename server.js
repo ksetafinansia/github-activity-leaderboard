@@ -10,6 +10,20 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// CORS headers for admin API
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type');
+  
+  // Handle preflight
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(200);
+  }
+  
+  next();
+});
+
 // Global state for admin logging
 const adminLogs = [];
 let scheduler = null;
@@ -117,9 +131,9 @@ async function initializeData(scheduler) {
 }
 
 /**
- * Main startup function
+ * Setup routes function
  */
-async function setupRoutes() {
+function setupRoutes() {
   // API Endpoints - MUST be defined before static file serving
   
   /**
@@ -233,12 +247,16 @@ async function setupRoutes() {
    * Manually trigger data refresh
    */
   app.post('/api/admin/refresh', async (req, res) => {
+    addLog('info', `POST /api/admin/refresh called from ${req.ip}`);
+    
     try {
       if (!scheduler) {
+        addLog('error', 'Scheduler not initialized');
         return res.status(500).json({ error: 'Scheduler not initialized' });
       }
 
       if (scheduler.isRefreshing) {
+        addLog('info', 'Refresh already in progress');
         return res.status(409).json({ error: 'Refresh already in progress' });
       }
 
@@ -291,8 +309,8 @@ async function startServer() {
     validateEnvironment();
     addLog('info', 'Environment validation passed', { repo: config.github.repo, startDate: config.startDate });
 
-    // Setup routes first
-    await setupRoutes();
+    // Setup routes first (synchronous)
+    setupRoutes();
     addLog('info', 'Routes configured');
 
     // Initialize scheduler
