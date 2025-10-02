@@ -10,15 +10,23 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// CORS headers for admin API
+// Request logging middleware
 app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', '*');
-  res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Content-Type');
+  console.log(`${req.method} ${req.path}`);
+  next();
+});
+
+// CORS headers - allow same-origin and cross-origin requests
+app.use((req, res, next) => {
+  const origin = req.headers.origin || req.headers.host;
+  res.header('Access-Control-Allow-Origin', origin);
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+  res.header('Access-Control-Allow-Credentials', 'true');
   
-  // Handle preflight
+  // Handle preflight OPTIONS requests
   if (req.method === 'OPTIONS') {
-    return res.sendStatus(200);
+    return res.status(200).end();
   }
   
   next();
@@ -134,6 +142,8 @@ async function initializeData(scheduler) {
  * Setup routes function
  */
 function setupRoutes() {
+  console.log('Setting up routes...');
+  
   // API Endpoints - MUST be defined before static file serving
   
   /**
@@ -296,6 +306,15 @@ function setupRoutes() {
   app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
   });
+  
+  console.log('Routes configured:');
+  console.log('  GET  /api/leaderboard');
+  console.log('  GET  /api/status');
+  console.log('  GET  /api/admin/info');
+  console.log('  GET  /api/admin/logs');
+  console.log('  POST /api/admin/refresh');
+  console.log('  GET  /admin');
+  console.log('  GET  /');
 }
 
 /**
