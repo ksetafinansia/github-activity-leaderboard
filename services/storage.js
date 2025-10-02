@@ -3,6 +3,7 @@ const path = require('path');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const LEADERBOARD_FILE = path.join(DATA_DIR, 'leaderboard.json');
+const RAW_DATA_FILE = path.join(DATA_DIR, 'raw.json');
 
 /**
  * Check if the leaderboard file exists
@@ -62,8 +63,41 @@ async function saveLeaderboard(data) {
   }
 }
 
+/**
+ * Save raw GitHub API data to JSON file for debugging
+ * @param {Object} data - Raw data from GitHub API (pullRequests and comments)
+ * @returns {Promise<void>}
+ */
+async function saveRawData(data) {
+  try {
+    // Ensure data directory exists
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    
+    // Add metadata
+    const rawDataWithMeta = {
+      fetchedAt: new Date().toISOString(),
+      pullRequestsCount: data.pullRequests?.length || 0,
+      commentsCount: data.comments?.length || 0,
+      data: data
+    };
+    
+    // Write data to file with pretty formatting
+    await fs.writeFile(
+      RAW_DATA_FILE,
+      JSON.stringify(rawDataWithMeta, null, 2),
+      'utf8'
+    );
+    
+    console.log(`Raw data saved to ${RAW_DATA_FILE}`);
+  } catch (error) {
+    console.error('Error saving raw data:', error.message);
+    // Don't throw - this is optional debugging data
+  }
+}
+
 module.exports = {
   loadLeaderboard,
   saveLeaderboard,
+  saveRawData,
   exists
 };

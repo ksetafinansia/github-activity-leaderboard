@@ -1,6 +1,6 @@
 const GitHubService = require('./github');
 const CalculatorService = require('./calculator');
-const { saveLeaderboard } = require('./storage');
+const { saveLeaderboard, saveRawData } = require('./storage');
 
 class SchedulerService {
   constructor(githubToken, githubRepo, startDate = '2024-10-01') {
@@ -29,6 +29,9 @@ class SchedulerService {
 
       // Fetch data from GitHub
       const githubData = await this.githubService.collectActivityData();
+
+      // Save raw data for debugging
+      await saveRawData(githubData);
 
       // Calculate leaderboards
       const leaderboards = this.calculatorService.calculateLeaderboards(githubData, this.startDate);

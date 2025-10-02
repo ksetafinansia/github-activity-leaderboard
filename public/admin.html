@@ -230,6 +230,9 @@
         <button class="btn" onclick="loadLogs()">
           📋 Reload Logs
         </button>
+        <button class="btn" onclick="viewRawData()">
+          📄 View Raw Data
+        </button>
       </div>
       <div id="actionStatus"></div>
     </div>
@@ -490,6 +493,66 @@
         statusDiv.innerHTML = `<div style="color: #e74c3c; margin-top: 0.5rem;">✗ Error: ${escapeHtml(errorMsg)}</div>`;
         refreshBtn.disabled = false;
         refreshBtn.textContent = '🔄 Refresh Data Now';
+      }
+    }
+
+    async function viewRawData() {
+      try {
+        const response = await fetch('/api/admin/raw');
+        
+        if (response.status === 404) {
+          alert('Raw data not found. Trigger a refresh first to generate raw data.');
+          return;
+        }
+        
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        
+        const rawData = await response.json();
+        
+        // Open in new window with formatted JSON
+        const newWindow = window.open('', '_blank');
+        newWindow.document.write(`
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <title>Raw GitHub API Data</title>
+            <style>
+              body {
+                font-family: monospace;
+                padding: 20px;
+                background: #1e1e1e;
+                color: #d4d4d4;
+              }
+              pre {
+                white-space: pre-wrap;
+                word-wrap: break-word;
+              }
+              .meta {
+                background: #2d2d2d;
+                padding: 10px;
+                border-radius: 5px;
+                margin-bottom: 20px;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="meta">
+              <h2>Raw GitHub API Data</h2>
+              <p>Fetched at: ${rawData.fetchedAt || 'Unknown'}</p>
+              <p>Pull Requests: ${rawData.pullRequestsCount || 0}</p>
+              <p>Comments: ${rawData.commentsCount || 0}</p>
+            </div>
+            <pre>${escapeHtml(JSON.stringify(rawData.data, null, 2))}</pre>
+          </body>
+          </html>
+        `);
+        newWindow.document.close();
+        
+      } catch (error) {
+        console.error('Error viewing raw data:', error);
+        alert('Error loading raw data: ' + error.message);
       }
     }
 

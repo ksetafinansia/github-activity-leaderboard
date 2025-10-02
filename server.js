@@ -253,6 +253,34 @@ function setupRoutes() {
   });
 
   /**
+   * GET /api/admin/raw
+   * Returns raw GitHub API data for debugging
+   */
+  app.get('/api/admin/raw', async (req, res) => {
+    try {
+      const fs = require('fs').promises;
+      const path = require('path');
+      const rawDataPath = path.join(__dirname, 'data', 'raw.json');
+      
+      try {
+        const rawData = await fs.readFile(rawDataPath, 'utf8');
+        res.json(JSON.parse(rawData));
+      } catch (error) {
+        if (error.code === 'ENOENT') {
+          return res.status(404).json({ 
+            error: 'Raw data not found',
+            message: 'No raw data file exists yet. Trigger a refresh to generate it.'
+          });
+        }
+        throw error;
+      }
+    } catch (error) {
+      addLog('error', 'Error loading raw data', error.message);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  /**
    * POST /api/admin/refresh
    * Manually trigger data refresh
    */
@@ -312,6 +340,7 @@ function setupRoutes() {
   console.log('  GET  /api/status');
   console.log('  GET  /api/admin/info');
   console.log('  GET  /api/admin/logs');
+  console.log('  GET  /api/admin/raw');
   console.log('  POST /api/admin/refresh');
   console.log('  GET  /admin');
   console.log('  GET  /');
