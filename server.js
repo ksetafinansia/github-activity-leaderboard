@@ -6,6 +6,10 @@ const SchedulerService = require('./services/scheduler');
 
 const app = express();
 
+// Middleware
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
 // Global state for admin logging
 const adminLogs = [];
 let scheduler = null;

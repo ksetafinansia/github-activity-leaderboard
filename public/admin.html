@@ -266,7 +266,17 @@
     async function loadInfo() {
       try {
         const response = await fetch('/api/admin/info');
-        const data = await response.json();
+        
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        
+        const text = await response.text();
+        if (!text) {
+          throw new Error('Empty response');
+        }
+        
+        const data = JSON.parse(text);
 
         // System Info
         document.getElementById('systemInfo').innerHTML = `
@@ -379,7 +389,17 @@
     async function loadLogs() {
       try {
         const response = await fetch('/api/admin/logs');
-        const data = await response.json();
+        
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        
+        const text = await response.text();
+        if (!text) {
+          return; // Skip if empty
+        }
+        
+        const data = JSON.parse(text);
 
         const logsContainer = document.getElementById('logsContainer');
         
@@ -413,8 +433,15 @@
         refreshBtn.disabled = true;
         refreshBtn.textContent = '⏳ Starting refresh...';
         
-        const response = await fetch('/api/admin/refresh', { method: 'POST' });
-        const data = await response.json();
+        const response = await fetch('/api/admin/refresh', { 
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        const text = await response.text();
+        const data = text ? JSON.parse(text) : {};
 
         if (response.ok) {
           statusDiv.innerHTML = '<div style="color: #27ae60; margin-top: 0.5rem;">✓ Refresh started! Check logs below for progress.</div>';
