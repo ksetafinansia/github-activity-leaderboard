@@ -85,70 +85,75 @@ async function initializeData(scheduler) {
   }
 }
 
-// API Endpoints
-
 /**
- * GET /api/leaderboard
- * Returns the current leaderboard data from JSON file
+ * Main startup function
  */
-app.get('/api/leaderboard', async (req, res) => {
-  try {
-    const data = await loadLeaderboard();
-    
-    if (!data) {
-      return res.status(503).json({ 
-        error: 'Data not yet available',
-        message: 'Leaderboard data is being fetched from GitHub. This may take a few minutes on first load. Please refresh the page in a moment.',
-        isInitializing: true
+async function setupRoutes() {
+  // API Endpoints - MUST be defined before static file serving
+  
+  /**
+   * GET /api/leaderboard
+   * Returns the current leaderboard data from JSON file
+   */
+  app.get('/api/leaderboard', async (req, res) => {
+    try {
+      const data = await loadLeaderboard();
+      
+      if (!data) {
+        return res.status(503).json({ 
+          error: 'Data not yet available',
+          message: 'Leaderboard data is being fetched from GitHub. This may take a few minutes on first load. Please refresh the page in a moment.',
+          isInitializing: true
+        });
+      }
+
+      res.json(data);
+    } catch (error) {
+      console.error('Error serving leaderboard:', error.message);
+      res.status(500).json({ 
+        error: 'Internal server error',
+        message: 'Failed to load leaderboard data. Please check server logs for details.'
       });
     }
+  });
 
-    res.json(data);
-  } catch (error) {
-    console.error('Error serving leaderboard:', error.message);
-    res.status(500).json({ 
-      error: 'Internal server error',
-      message: 'Failed to load leaderboard data. Please check server logs for details.'
-    });
-  }
-});
+  /**
+   * GET /api/status
+   * Returns last update time and start date
+   */
+  app.get('/api/status', async (req, res) => {
+    try {
+      const data = await loadLeaderboard();
+      
+      if (!data) {
+        return res.status(503).json({ 
+          error: 'Data not yet available',
+          lastUpdated: null,
+          startDate: config.startDate
+        });
+      }
 
-/**
- * GET /api/status
- * Returns last update time and start date
- */
-app.get('/api/status', async (req, res) => {
-  try {
-    const data = await loadLeaderboard();
-    
-    if (!data) {
-      return res.status(503).json({ 
-        error: 'Data not yet available',
-        lastUpdated: null,
-        startDate: config.startDate
+      res.json({
+        lastUpdated: data.lastUpdated,
+        startDate: data.startDate,
+        status: 'ok'
+      });
+    } catch (error) {
+      console.error('Error serving status:', error.message);
+      res.status(500).json({ 
+        error: 'Internal server error'
       });
     }
+  });
 
-    res.json({
-      lastUpdated: data.lastUpdated,
-      startDate: data.startDate,
-      status: 'ok'
-    });
-  } catch (error) {
-    console.error('Error serving status:', error.message);
-    res.status(500).json({ 
-      error: 'Internal server error'
-    });
-  }
-});
+  // Static file serving - comes AFTER API routes
+  app.use(express.static(path.join(__dirname, 'public')));
 
-// Static file serving
-app.use(express.static(path.join(__dirname, 'public')));
-
-// Serve index.html for root path
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
+  // Serve index.html for root path
+  app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  });
+}
 
 /**
  * Main startup function
@@ -161,6 +166,9 @@ async function startServer() {
 
     // Validate environment variables
     validateEnvironment();
+
+    // Setup routes first
+    await setupRoutes();
 
     // Initialize scheduler
     const scheduler = new SchedulerService(
