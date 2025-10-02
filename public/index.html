@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🏆 GitHub Activity Leaderboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🏆 GitHub Activity Leaderboard</h1>
+      <p class="last-updated">Last updated: <span id="timestamp">Loading...</span></p>
+    </header>
+    
+    <div class="tabs">
+      <button class="tab active" data-period="daily">Daily</button>
+      <button class="tab" data-period="weekly">Weekly</button>
+      <button class="tab" data-period="monthly">Monthly</button>
+      <button class="tab" data-period="overall">Overall</button>
+    </div>
+    
+    <div class="loading-indicator" id="loading">
+      <div class="spinner"></div>
+      <p>Loading leaderboard data...</p>
+    </div>
+    
+    <div class="leaderboard-container" id="leaderboard-container">
+      <table id="leaderboard">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Contributor</th>
+            <th>PRs Opened</th>
+            <th>PRs Merged</th>
+            <th>Comments</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboard-body">
+          <!-- Populated by JavaScript -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+  
+  <script src="app.js"></script>
+</body>
+</html>
