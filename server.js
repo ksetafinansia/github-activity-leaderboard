@@ -6,6 +6,33 @@ const SchedulerService = require('./services/scheduler');
 
 const app = express();
 
+// Global state for admin logging
+const adminLogs = [];
+let scheduler = null;
+
+function addLog(level, message, data = null) {
+  const logEntry = {
+    timestamp: new Date().toISOString(),
+    level,
+    message,
+    data
+  };
+  adminLogs.push(logEntry);
+  
+  // Keep only last 100 logs
+  if (adminLogs.length > 100) {
+    adminLogs.shift();
+  }
+  
+  // Also log to console
+  const logMessage = `[${level.toUpperCase()}] ${message}`;
+  if (level === 'error') {
+    console.error(logMessage, data || '');
+  } else {
+    console.log(logMessage, data || '');
+  }
+}
+
 // Configuration
 const config = {
   github: {
@@ -60,27 +87,27 @@ async function initializeData(scheduler) {
         const now = new Date();
         const ageMinutes = (now - lastUpdate) / (1000 * 60);
 
-        console.log(`Found existing data (last updated ${ageMinutes.toFixed(1)} minutes ago)`);
+        addLog('info', `Found existing data (age: ${ageMinutes.toFixed(1)} minutes)`);
 
         // If data is less than 30 minutes old, use it
         if (ageMinutes < 30) {
-          console.log('Data is fresh, using cached version');
+          addLog('info', 'Data is fresh, using cached version');
           return;
         } else {
-          console.log('Data is stale, fetching fresh data...');
+          addLog('info', 'Data is stale, fetching fresh data in background');
         }
       }
     } else {
-      console.log('No existing data found, will fetch from GitHub in background...');
+      addLog('info', 'No existing data found, will fetch from GitHub in background');
     }
 
     // Fetch fresh data in background (don't block server startup)
     scheduler.refreshData().catch(error => {
-      console.error('Background data fetch failed:', error.message);
+      addLog('error', 'Background data fetch failed', error.message);
     });
 
   } catch (error) {
-    console.error('Error during data initialization:', error.message);
+    addLog('error', 'Error during data initialization', error.message);
     // Don't throw - let server start anyway
   }
 }
@@ -109,7 +136,7 @@ async function setupRoutes() {
 
       res.json(data);
     } catch (error) {
-      console.error('Error serving leaderboard:', error.message);
+      addLog('error', 'Error serving leaderboard', error.message);
       res.status(500).json({ 
         error: 'Internal server error',
         message: 'Failed to load leaderboard data. Please check server logs for details.'
@@ -139,11 +166,105 @@ async function setupRoutes() {
         status: 'ok'
       });
     } catch (error) {
-      console.error('Error serving status:', error.message);
+      addLog('error', 'Error serving status', error.message);
       res.status(500).json({ 
         error: 'Internal server error'
       });
     }
+  });
+
+  /**
+   * GET /api/admin/info
+   * Returns system information for debugging
+   */
+  app.get('/api/admin/info', async (req, res) => {
+    try {
+      const data = await loadLeaderboard();
+      const fileExists = await exists();
+      
+      res.json({
+        environment: {
+          nodeVersion: process.version,
+          platform: process.platform,
+          isRailway: process.env.RAILWAY_ENVIRONMENT !== undefined,
+          railwayEnv: process.env.RAILWAY_ENVIRONMENT || null,
+          uptime: process.uptime()
+        },
+        config: {
+          repo: config.github.repo,
+          startDate: config.startDate,
+          port: config.port,
+          tokenConfigured: !!config.github.token,
+          tokenPrefix: config.github.token ? config.github.token.substring(0, 10) + '...' : null
+        },
+        data: {
+          fileExists,
+          lastUpdated: data?.lastUpdated || null,
+          dataAge: data?.lastUpdated ? ((Date.now() - new Date(data.lastUpdated)) / 1000 / 60).toFixed(1) + ' minutes' : null,
+          dailyCount: data?.daily?.length || 0,
+          weeklyCount: data?.weekly?.length || 0,
+          monthlyCount: data?.monthly?.length || 0,
+          overallCount: data?.overall?.length || 0
+        },
+        scheduler: {
+          isRefreshing: scheduler?.isRefreshing || false
+        }
+      });
+    } catch (error) {
+      addLog('error', 'Error getting admin info', error.message);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  /**
+   * GET /api/admin/logs
+   * Returns recent logs
+   */
+  app.get('/api/admin/logs', (req, res) => {
+    res.json({ logs: adminLogs });
+  });
+
+  /**
+   * POST /api/admin/refresh
+   * Manually trigger data refresh
+   */
+  app.post('/api/admin/refresh', async (req, res) => {
+    try {
+      if (!scheduler) {
+        return res.status(500).json({ error: 'Scheduler not initialized' });
+      }
+
+      if (scheduler.isRefreshing) {
+        return res.status(409).json({ error: 'Refresh already in progress' });
+      }
+
+      addLog('info', 'Manual refresh triggered via admin panel');
+      
+      // Start refresh in background
+      scheduler.refreshData()
+        .then(() => {
+          addLog('info', 'Manual refresh completed successfully');
+        })
+        .catch(error => {
+          addLog('error', 'Manual refresh failed', error.message);
+        });
+
+      res.json({ 
+        message: 'Refresh started',
+        status: 'in_progress'
+      });
+    } catch (error) {
+      addLog('error', 'Error triggering refresh', error.message);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  /**
+   * GET /admin
+   * Admin dashboard page
+   */
+  app.get('/admin', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'admin.html'));
   });
 
   // Static file serving - comes AFTER API routes
@@ -160,22 +281,23 @@ async function setupRoutes() {
  */
 async function startServer() {
   try {
-    console.log('='.repeat(50));
-    console.log('GitHub Activity Leaderboard Server');
-    console.log('='.repeat(50));
+    addLog('info', 'Starting GitHub Activity Leaderboard Server');
 
     // Validate environment variables
     validateEnvironment();
+    addLog('info', 'Environment validation passed', { repo: config.github.repo, startDate: config.startDate });
 
     // Setup routes first
     await setupRoutes();
+    addLog('info', 'Routes configured');
 
     // Initialize scheduler
-    const scheduler = new SchedulerService(
+    scheduler = new SchedulerService(
       config.github.token,
       config.github.repo,
       config.startDate
     );
+    addLog('info', 'Scheduler initialized');
 
     // Initialize data (load from file or fetch from GitHub)
     await initializeData(scheduler);
@@ -183,17 +305,21 @@ async function startServer() {
     // Start the scheduler for periodic refreshes
     // On Railway (ephemeral filesystem), we need to fetch immediately
     const isRailway = process.env.RAILWAY_ENVIRONMENT !== undefined;
+    addLog('info', `Starting scheduler (Railway: ${isRailway})`);
     await scheduler.start(isRailway); // Run immediately on Railway
 
     // Start Express server
     app.listen(config.port, () => {
+      addLog('info', `Server running on port ${config.port}`);
       console.log('='.repeat(50));
       console.log(`Server running on port ${config.port}`);
       console.log(`Access the leaderboard at: http://localhost:${config.port}`);
+      console.log(`Admin panel at: http://localhost:${config.port}/admin`);
       console.log('='.repeat(50));
     });
 
   } catch (error) {
+    addLog('error', 'Failed to start server', error.message);
     console.error('Failed to start server:', error.message);
     process.exit(1);
   }
