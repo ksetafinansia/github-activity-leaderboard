@@ -36,7 +36,17 @@ async function fetchLeaderboard() {
         const response = await fetch('/api/leaderboard');
 
         if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
+            const errorData = await response.json().catch(() => ({}));
+            
+            // Handle 503 (data not yet available)
+            if (response.status === 503 && errorData.isInitializing) {
+                showError(errorData.message || 'Data is being fetched from GitHub. Please wait a moment and refresh.');
+                // Auto-retry after 10 seconds
+                setTimeout(fetchLeaderboard, 10000);
+                return;
+            }
+            
+            throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
         }
 
         leaderboardData = await response.json();
@@ -50,7 +60,7 @@ async function fetchLeaderboard() {
         showLoading(false);
     } catch (error) {
         console.error('Error fetching leaderboard:', error);
-        showError('Failed to load leaderboard data. Please try again later.');
+        showError(error.message || 'Failed to load leaderboard data. Please try again later.');
         showLoading(false);
     }
 }

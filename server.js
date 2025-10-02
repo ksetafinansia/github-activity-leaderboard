@@ -71,15 +71,17 @@ async function initializeData(scheduler) {
         }
       }
     } else {
-      console.log('No existing data found, fetching from GitHub...');
+      console.log('No existing data found, will fetch from GitHub in background...');
     }
 
-    // Fetch fresh data
-    await scheduler.refreshData();
+    // Fetch fresh data in background (don't block server startup)
+    scheduler.refreshData().catch(error => {
+      console.error('Background data fetch failed:', error.message);
+    });
 
   } catch (error) {
     console.error('Error during data initialization:', error.message);
-    throw error;
+    // Don't throw - let server start anyway
   }
 }
 
@@ -96,7 +98,8 @@ app.get('/api/leaderboard', async (req, res) => {
     if (!data) {
       return res.status(503).json({ 
         error: 'Data not yet available',
-        message: 'Leaderboard data is being fetched. Please try again in a moment.'
+        message: 'Leaderboard data is being fetched from GitHub. This may take a few minutes on first load. Please refresh the page in a moment.',
+        isInitializing: true
       });
     }
 
@@ -105,7 +108,7 @@ app.get('/api/leaderboard', async (req, res) => {
     console.error('Error serving leaderboard:', error.message);
     res.status(500).json({ 
       error: 'Internal server error',
-      message: 'Failed to load leaderboard data'
+      message: 'Failed to load leaderboard data. Please check server logs for details.'
     });
   }
 });
@@ -170,7 +173,9 @@ async function startServer() {
     await initializeData(scheduler);
 
     // Start the scheduler for periodic refreshes
-    await scheduler.start(false); // Don't run immediately since we just initialized
+    // On Railway (ephemeral filesystem), we need to fetch immediately
+    const isRailway = process.env.RAILWAY_ENVIRONMENT !== undefined;
+    await scheduler.start(isRailway); // Run immediately on Railway
 
     // Start Express server
     app.listen(config.port, () => {
