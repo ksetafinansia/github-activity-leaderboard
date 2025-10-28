@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pagination Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #667eea;
+        }
+        h2 {
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .test-case {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+        }
+        .test-case h3 {
+            margin-top: 0;
+            color: #667eea;
+        }
+        .pass {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .fail {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        ul {
+            line-height: 1.8;
+        }
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 10px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Task 18: Pagination Implementation Test Guide</h1>
+    
+    <div class="test-section">
+        <h2>Overview</h2>
+        <p>This guide helps you test the pagination functionality for large datasets (>100 contributors).</p>
+        <p><strong>Implementation Details:</strong></p>
+        <ul>
+            <li>Pagination is automatically enabled when contributor count exceeds 100</li>
+            <li>Page size: 50 contributors per page</li>
+            <li>Pagination controls include Previous/Next buttons and page numbers</li>
+            <li>Filter stats show current page range (e.g., "1-50 of 150")</li>
+            <li>Pagination resets to page 1 when filters change</li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h2>Test Cases</h2>
+
+        <div class="test-case">
+            <h3>Test Case 1: Pagination Detection</h3>
+            <p><strong>Objective:</strong> Verify pagination is enabled when contributor list exceeds 100 items</p>
+            <p><strong>Steps:</strong></p>
+            <ol>
+                <li>Open the leaderboard application</li>
+                <li>Navigate to the "Overall" tab (most likely to have >100 contributors)</li>
+                <li>Check if pagination controls appear below the table</li>
+                <li>Check the filter stats - should show range format like "1-50 of 150"</li>
+            </ol>
+            <p><strong>Expected Result:</strong></p>
+            <ul>
+                <li>Pagination controls are visible when >100 contributors</li>
+                <li>Pagination controls are hidden when ≤100 contributors</li>
+                <li>Filter stats show "1-50 of [total]" format when paginated</li>
+            </ul>
+            <div class="note">
+                <strong>Note:</strong> If your dataset has fewer than 100 contributors, pagination won't activate. 
+                You can test by temporarily changing <code>state.pagination.enabled = totalCount > 100</code> 
+                to <code>state.pagination.enabled = totalCount > 10</code> in app.js for testing purposes.
+            </div>
+        </div>
+
+        <div class="test-case">
+            <h3>Test Case 2: Page Navigation</h3>
+            <p><strong>Objective:</strong> Verify page navigation works correctly</p>
+            <p><strong>Steps:</strong></p>
+            <ol>
+                <li>With pagination enabled, note the contributors on page 1 (ranks 1-50)</li>
+                <li>Click the "Next →" button</li>
+                <li>Verify you see contributors ranked 51-100</li>
+                <li>Click a specific page number (e.g., page 3)</li>
+                <li>Verify you see contributors ranked 101-150</li>
+                <li>Click "← Previous" button</li>
+                <li>Verify you return to page 2</li>
+            </ol>
+            <p><strong>Expected Result:</strong></p>
+            <ul>
+                <li>Each page shows exactly 50 contributors (or fewer on last page)</li>
+                <li>Rank numbers are continuous across pages</li>
+                <li>Previous button is disabled on page 1</li>
+                <li>Next button is disabled on last page</li>
+                <li>Active page number is highlighted</li>
+            </ul>
+        </div>
+
+        <div class="test-case">
+            <h3>Test Case 3: Filter Stats with Pagination</h3>
+            <p><strong>Objective:</strong> Verify filter stats show correct page range</p>
+            <p><strong>Steps:</strong></p>
+            <ol>
+                <li>With pagination enabled, check the filter stats on page 1</li>
+                <li>Should show "1-50 of [total]"</li>
+                <li>Navigate to page 2</li>
+                <li>Should show "51-100 of [total]"</li>
+                <li>Navigate to last page</li>
+                <li>Should show correct range (e.g., "101-125 of 125")</li>
+            </ol>
+            <p><strong>Expected Result:</strong></p>
+            <ul>
+                <li>Filter stats accurately reflect current page range</li>
+                <li>Total count remains constant</li>
+                <li>Last page shows correct end number</li>
+            </ul>
+        </div>
+
+        <div class="test-case">
+            <h3>Test Case 4: Pagination Reset on Filter Change</h3>
+            <p><strong>Objective:</strong> Verify pagination resets to page 1 when filters change</p>
+            <p><strong>Steps:</strong></p>
+            <ol>
+                <li>Navigate to page 3 of the leaderboard</li>
+                <li>Apply a search filter (e.g., search for a username)</li>
+                <li>Verify pagination resets to page 1</li>
+                <li>Navigate to page 2</li>
+                <li>Change the activity threshold slider</li>
+                <li>Verify pagination resets to page 1</li>
+                <li>Navigate to page 2 again</li>
+                <li>Uncheck one of the activity type checkboxes</li>
+                <li>Verify pagination resets to page 1</li>
+            </ol>
+            <p><strong>Expected Result:</strong></p>
+            <ul>
+                <li>Any filter change resets pagination to page 1</li>
+                <li>Page numbers update based on new filtered count</li>
+                <li>Filter stats update correctly</li>
+            </ul>
+        </div>
+
+        <div class="test-case">
+            <h3>Test Case 5: Top 3 Highlighting Across Pages</h3>
+            <p><strong>Objective:</strong> Verify top 3 highlighting works correctly with pagination</p>
+            <p><strong>Steps:</strong></p>
+            <ol>
+                <li>On page 1, verify ranks 1, 2, and 3 have gold/silver/bronze highlighting</li>
+                <li>Navigate to page 2</li>
+                <li>Verify ranks 51-100 do NOT have top 3 highlighting</li>
+                <li>Navigate back to page 1</li>
+                <li>Verify highlighting is still present on ranks 1-3</li>
+            </ol>
+            <p><strong>Expected Result:</strong></p>
+            <ul>
+                <li>Only ranks 1, 2, and 3 have special highlighting</li>
+                <li>Highlighting is based on actual rank, not page position</li>
+                <li>Highlighting persists when navigating between pages</li>
+            </ul>
+        </div>
+
+        <div class="test-case">
+            <h3>Test Case 6: Sorting with Pagination</h3>
+            <p><strong>Objective:</strong> Verify sorting works correctly with pagination</p>
+            <p><strong>Steps:</strong></p>
+            <ol>
+                <li>With pagination enabled, note the current sort order</li>
+                <li>Navigate to page 2</li>
+                <li>Click a column header to change sort (e.g., "Username")</li>
+                <li>Verify you're back on page 1 with new sort order</li>
+                <li>Navigate through pages to verify sort is maintained</li>
+            </ol>
+            <p><strong>Expected Result:</strong></p>
+            <ul>
+                <li>Sorting maintains correct order across all pages</li>
+                <li>Rank numbers update based on sort order</li>
+                <li>Pagination controls work with any sort order</li>
+            </ul>
+        </div>
+
+        <div class="test-case">
+            <h3>Test Case 7: Page Number Display</h3>
+            <p><strong>Objective:</strong> Verify page numbers display correctly with ellipsis</p>
+            <p><strong>Steps:</strong></p>
+            <ol>
+                <li>With many pages (e.g., 10+ pages), check page number display</li>
+                <li>On page 1, should see: 1 2 3 4 5 6 7 ... 10</li>
+                <li>Navigate to page 5</li>
+                <li>Should see: 1 ... 3 4 5 6 7 ... 10</li>
+                <li>Navigate to last page</li>
+                <li>Should see: 1 ... 4 5 6 7 8 9 10</li>
+            </ol>
+            <p><strong>Expected Result:</strong></p>
+            <ul>
+                <li>Maximum of 7 page numbers visible at once</li>
+                <li>Ellipsis (...) shown when pages are hidden</li>
+                <li>First and last page always visible</li>
+                <li>Current page centered when possible</li>
+            </ul>
+        </div>
+
+        <div class="test-case">
+            <h3>Test Case 8: Mobile Responsive Pagination</h3>
+            <p><strong>Objective:</strong> Verify pagination works on mobile devices</p>
+            <p><strong>Steps:</strong></p>
+            <ol>
+                <li>Open browser developer tools</li>
+                <li>Switch to mobile device view (e.g., iPhone, Android)</li>
+                <li>Verify pagination controls are visible and usable</li>
+                <li>Test tapping Previous/Next buttons</li>
+                <li>Test tapping page numbers</li>
+            </ol>
+            <p><strong>Expected Result:</strong></p>
+            <ul>
+                <li>Pagination controls are touch-friendly</li>
+                <li>Buttons are appropriately sized for mobile</li>
+                <li>Page numbers don't overflow on small screens</li>
+                <li>Mobile card layout also respects pagination</li>
+            </ul>
+        </div>
+
+        <div class="test-case">
+            <h3>Test Case 9: Export with Pagination</h3>
+            <p><strong>Objective:</strong> Verify export includes all data, not just current page</p>
+            <p><strong>Steps:</strong></p>
+            <ol>
+                <li>With pagination enabled, navigate to page 2</li>
+                <li>Click "Export" button</li>
+                <li>Export as CSV</li>
+                <li>Open the CSV file</li>
+                <li>Verify it contains ALL contributors, not just page 2</li>
+            </ol>
+            <p><strong>Expected Result:</strong></p>
+            <ul>
+                <li>Export includes all filtered contributors</li>
+                <li>Export is not limited to current page</li>
+                <li>Rank numbers in export are correct</li>
+            </ul>
+        </div>
+
+        <div class="test-case">
+            <h3>Test Case 10: Charts with Pagination</h3>
+            <p><strong>Objective:</strong> Verify charts show data from all pages, not just current page</p>
+            <p><strong>Steps:</strong></p>
+            <ol>
+                <li>With pagination enabled, check the charts on page 1</li>
+                <li>Note the top contributors in the bar chart</li>
+                <li>Navigate to page 2</li>
+                <li>Verify charts still show the same top contributors</li>
+                <li>Charts should not change based on current page</li>
+            </ol>
+            <p><strong>Expected Result:</strong></p>
+            <ul>
+                <li>Charts display data from all contributors</li>
+                <li>Charts are not affected by pagination</li>
+                <li>Top 10 in charts may not be on current page</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>Testing with Smaller Datasets</h2>
+        <p>If your current dataset has fewer than 100 contributors, you can temporarily modify the code for testing:</p>
+        <ol>
+            <li>Open <code>public/app.js</code></li>
+            <li>Find the <code>applyPagination</code> function</li>
+            <li>Change <code>state.pagination.enabled = totalCount > 100;</code> to <code>state.pagination.enabled = totalCount > 10;</code></li>
+            <li>Save and refresh the page</li>
+            <li>Pagination will now activate with just 11+ contributors</li>
+            <li>Remember to change it back after testing!</li>
+        </ol>
+    </div>
+
+    <div class="test-section">
+        <h2>Success Criteria</h2>
+        <p>All test cases should pass with the following results:</p>
+        <ul>
+            <li class="pass">✓ Pagination automatically enables for >100 contributors</li>
+            <li class="pass">✓ Page size is 50 contributors per page</li>
+            <li class="pass">✓ Previous/Next buttons work correctly</li>
+            <li class="pass">✓ Page number buttons work correctly</li>
+            <li class="pass">✓ Filter stats show correct page range</li>
+            <li class="pass">✓ Pagination resets to page 1 when filters change</li>
+            <li class="pass">✓ Top 3 highlighting based on actual rank, not page position</li>
+            <li class="pass">✓ Sorting works correctly with pagination</li>
+            <li class="pass">✓ Page numbers display with ellipsis for many pages</li>
+            <li class="pass">✓ Mobile responsive design works</li>
+            <li class="pass">✓ Export includes all data, not just current page</li>
+            <li class="pass">✓ Charts show data from all pages</li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h2>Known Limitations</h2>
+        <ul>
+            <li>Pagination only activates when there are more than 100 contributors</li>
+            <li>Page size is fixed at 50 (not configurable by user)</li>
+            <li>Virtual scrolling is not implemented (simple pagination only)</li>
+        </ul>
+    </div>
+</body>
+</html>

@@ -27,8 +27,8 @@ class SchedulerService {
     try {
       console.log(`[${new Date().toISOString()}] Starting data refresh cycle...`);
 
-      // Fetch data from GitHub
-      const githubData = await this.githubService.collectActivityData();
+      // Fetch data from GitHub (only from start date onwards)
+      const githubData = await this.githubService.collectActivityData(this.startDate);
 
       // Save raw data for debugging
       await saveRawData(githubData);
@@ -36,8 +36,8 @@ class SchedulerService {
       // Calculate leaderboards
       const leaderboards = this.calculatorService.calculateLeaderboards(githubData, this.startDate);
 
-      // Save to JSON file
-      await saveLeaderboard(leaderboards);
+      // Save to JSON file with raw data and repository info
+      await saveLeaderboard(leaderboards, githubData, this.githubService.getRepository());
 
       const duration = ((Date.now() - startTime) / 1000).toFixed(2);
       console.log(`[${new Date().toISOString()}] Data refresh completed successfully in ${duration}s`);

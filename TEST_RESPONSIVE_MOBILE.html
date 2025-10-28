@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsive Design Test - Mobile Cards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .instructions h2 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #495057;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 5px;
+            color: #6c757d;
+        }
+
+        /* Desktop Table */
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        thead th {
+            padding: 15px;
+            text-align: left;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        tbody td {
+            padding: 15px;
+        }
+
+        tbody tr.rank-1 {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+        }
+
+        tbody tr.rank-2 {
+            background: linear-gradient(135deg, #C0C0C0 0%, #A8A8A8 100%);
+        }
+
+        tbody tr.rank-3 {
+            background: linear-gradient(135deg, #CD7F32 0%, #B8732D 100%);
+            color: white;
+        }
+
+        /* Mobile Cards - Hidden by default */
+        .mobile-cards {
+            display: none;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 767px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                border-radius: 10px;
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            /* Hide table on mobile */
+            .table-container {
+                display: none;
+            }
+
+            /* Show cards on mobile */
+            .mobile-cards {
+                display: flex;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .contributor-card {
+                background: white;
+                border-radius: 12px;
+                padding: 20px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+                border-left: 4px solid #667eea;
+                transition: all 0.3s ease;
+            }
+
+            .contributor-card:active {
+                transform: scale(0.98);
+            }
+
+            .contributor-card.rank-1 {
+                background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+                border-left-color: #FFA500;
+                color: #000;
+            }
+
+            .contributor-card.rank-2 {
+                background: linear-gradient(135deg, #C0C0C0 0%, #A8A8A8 100%);
+                border-left-color: #A8A8A8;
+                color: #000;
+            }
+
+            .contributor-card.rank-3 {
+                background: linear-gradient(135deg, #CD7F32 0%, #B8732D 100%);
+                border-left-color: #B8732D;
+                color: #fff;
+            }
+
+            .card-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 15px;
+                padding-bottom: 15px;
+                border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+            }
+
+            .card-rank {
+                font-size: 2rem;
+                font-weight: 700;
+                color: #667eea;
+                min-width: 50px;
+            }
+
+            .contributor-card.rank-1 .card-rank,
+            .contributor-card.rank-2 .card-rank,
+            .contributor-card.rank-3 .card-rank {
+                color: inherit;
+            }
+
+            .card-username {
+                font-size: 1.3rem;
+                font-weight: 600;
+                color: #495057;
+                flex: 1;
+                text-align: right;
+            }
+
+            .contributor-card.rank-1 .card-username,
+            .contributor-card.rank-2 .card-username,
+            .contributor-card.rank-3 .card-username {
+                color: inherit;
+            }
+
+            .card-stats {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+
+            .stat-item {
+                background: rgba(255, 255, 255, 0.5);
+                padding: 12px;
+                border-radius: 8px;
+                text-align: center;
+            }
+
+            .contributor-card.rank-1 .stat-item,
+            .contributor-card.rank-2 .stat-item,
+            .contributor-card.rank-3 .stat-item {
+                background: rgba(255, 255, 255, 0.3);
+            }
+
+            .stat-label {
+                font-size: 0.8rem;
+                color: #6c757d;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                margin-bottom: 5px;
+                font-weight: 600;
+            }
+
+            .contributor-card.rank-1 .stat-label,
+            .contributor-card.rank-2 .stat-label,
+            .contributor-card.rank-3 .stat-label {
+                color: inherit;
+                opacity: 0.8;
+            }
+
+            .stat-value {
+                font-size: 1.5rem;
+                font-weight: 700;
+                color: #495057;
+            }
+
+            .contributor-card.rank-1 .stat-value,
+            .contributor-card.rank-2 .stat-value,
+            .contributor-card.rank-3 .stat-value {
+                color: inherit;
+            }
+
+            .stat-item.total {
+                grid-column: 1 / -1;
+                background: rgba(102, 126, 234, 0.2);
+            }
+
+            .contributor-card.rank-1 .stat-item.total,
+            .contributor-card.rank-2 .stat-item.total,
+            .contributor-card.rank-3 .stat-item.total {
+                background: rgba(255, 255, 255, 0.4);
+            }
+
+            .stat-item.total .stat-value {
+                color: #667eea;
+                font-size: 1.8rem;
+            }
+
+            .contributor-card.rank-1 .stat-item.total .stat-value,
+            .contributor-card.rank-2 .stat-item.total .stat-value,
+            .contributor-card.rank-3 .stat-item.total .stat-value {
+                color: inherit;
+            }
+
+            .stat-item.high {
+                border-left: 3px solid #28a745;
+            }
+
+            .stat-item.medium {
+                border-left: 3px solid #ffc107;
+            }
+
+            .stat-item.low {
+                border-left: 3px solid #ccc;
+            }
+        }
+
+        .viewport-info {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <div class="viewport-info" id="viewport-info">
+        Viewport: <span id="viewport-width"></span>px
+    </div>
+
+    <div class="container">
+        <h1>📱 Responsive Design Test</h1>
+        
+        <div class="instructions">
+            <h2>How to Test:</h2>
+            <ul>
+                <li><strong>Desktop (>768px):</strong> You'll see a traditional table</li>
+                <li><strong>Mobile (≤767px):</strong> Table converts to cards</li>
+                <li><strong>Resize your browser</strong> or use DevTools device toolbar (F12 → Ctrl+Shift+M)</li>
+                <li>Try different devices: iPhone, iPad, Android phones</li>
+                <li>Test both portrait and landscape orientations</li>
+            </ul>
+        </div>
+
+        <!-- Desktop Table View -->
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Contributor</th>
+                        <th>PRs Opened</th>
+                        <th>PRs Merged</th>
+                        <th>Comments</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="rank-1">
+                        <td>1</td>
+                        <td>alice_dev</td>
+                        <td>25</td>
+                        <td>30</td>
+                        <td>45</td>
+                        <td><strong>100</strong></td>
+                    </tr>
+                    <tr class="rank-2">
+                        <td>2</td>
+                        <td>bob_coder</td>
+                        <td>20</td>
+                        <td>25</td>
+                        <td>30</td>
+                        <td><strong>75</strong></td>
+                    </tr>
+                    <tr class="rank-3">
+                        <td>3</td>
+                        <td>charlie_eng</td>
+                        <td>15</td>
+                        <td>20</td>
+                        <td>25</td>
+                        <td><strong>60</strong></td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>diana_tech</td>
+                        <td>10</td>
+                        <td>15</td>
+                        <td>20</td>
+                        <td><strong>45</strong></td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>eve_programmer</td>
+                        <td>8</td>
+                        <td>10</td>
+                        <td>12</td>
+                        <td><strong>30</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Mobile Cards View -->
+        <div class="mobile-cards">
+            <div class="contributor-card rank-1">
+                <div class="card-header">
+                    <div class="card-rank">#1</div>
+                    <div class="card-username">alice_dev</div>
+                </div>
+                <div class="card-stats">
+                    <div class="stat-item high">
+                        <div class="stat-label">PRs Opened</div>
+                        <div class="stat-value">25</div>
+                    </div>
+                    <div class="stat-item high">
+                        <div class="stat-label">PRs Merged</div>
+                        <div class="stat-value">30</div>
+                    </div>
+                    <div class="stat-item high">
+                        <div class="stat-label">Comments</div>
+                        <div class="stat-value">45</div>
+                    </div>
+                    <div class="stat-item total">
+                        <div class="stat-label">Total Activity</div>
+                        <div class="stat-value">100</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contributor-card rank-2">
+                <div class="card-header">
+                    <div class="card-rank">#2</div>
+                    <div class="card-username">bob_coder</div>
+                </div>
+                <div class="card-stats">
+                    <div class="stat-item high">
+                        <div class="stat-label">PRs Opened</div>
+                        <div class="stat-value">20</div>
+                    </div>
+                    <div class="stat-item high">
+                        <div class="stat-label">PRs Merged</div>
+                        <div class="stat-value">25</div>
+                    </div>
+                    <div class="stat-item medium">
+                        <div class="stat-label">Comments</div>
+                        <div class="stat-value">30</div>
+                    </div>
+                    <div class="stat-item total">
+                        <div class="stat-label">Total Activity</div>
+                        <div class="stat-value">75</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contributor-card rank-3">
+                <div class="card-header">
+                    <div class="card-rank">#3</div>
+                    <div class="card-username">charlie_eng</div>
+                </div>
+                <div class="card-stats">
+                    <div class="stat-item medium">
+                        <div class="stat-label">PRs Opened</div>
+                        <div class="stat-value">15</div>
+                    </div>
+                    <div class="stat-item medium">
+                        <div class="stat-label">PRs Merged</div>
+                        <div class="stat-value">20</div>
+                    </div>
+                    <div class="stat-item medium">
+                        <div class="stat-label">Comments</div>
+                        <div class="stat-value">25</div>
+                    </div>
+                    <div class="stat-item total">
+                        <div class="stat-label">Total Activity</div>
+                        <div class="stat-value">60</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contributor-card">
+                <div class="card-header">
+                    <div class="card-rank">#4</div>
+                    <div class="card-username">diana_tech</div>
+                </div>
+                <div class="card-stats">
+                    <div class="stat-item medium">
+                        <div class="stat-label">PRs Opened</div>
+                        <div class="stat-value">10</div>
+                    </div>
+                    <div class="stat-item medium">
+                        <div class="stat-label">PRs Merged</div>
+                        <div class="stat-value">15</div>
+                    </div>
+                    <div class="stat-item low">
+                        <div class="stat-label">Comments</div>
+                        <div class="stat-value">20</div>
+                    </div>
+                    <div class="stat-item total">
+                        <div class="stat-label">Total Activity</div>
+                        <div class="stat-value">45</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contributor-card">
+                <div class="card-header">
+                    <div class="card-rank">#5</div>
+                    <div class="card-username">eve_programmer</div>
+                </div>
+                <div class="card-stats">
+                    <div class="stat-item low">
+                        <div class="stat-label">PRs Opened</div>
+                        <div class="stat-value">8</div>
+                    </div>
+                    <div class="stat-item low">
+                        <div class="stat-label">PRs Merged</div>
+                        <div class="stat-value">10</div>
+                    </div>
+                    <div class="stat-item low">
+                        <div class="stat-label">Comments</div>
+                        <div class="stat-value">12</div>
+                    </div>
+                    <div class="stat-item total">
+                        <div class="stat-label">Total Activity</div>
+                        <div class="stat-value">30</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Display current viewport width
+        function updateViewportInfo() {
+            const width = window.innerWidth;
+            document.getElementById('viewport-width').textContent = width;
+            
+            // Update viewport info background color based on breakpoint
+            const info = document.getElementById('viewport-info');
+            if (width <= 480) {
+                info.style.background = 'rgba(220, 53, 69, 0.9)'; // Red for very small
+            } else if (width <= 767) {
+                info.style.background = 'rgba(255, 193, 7, 0.9)'; // Yellow for mobile
+            } else if (width <= 1024) {
+                info.style.background = 'rgba(0, 123, 255, 0.9)'; // Blue for tablet
+            } else {
+                info.style.background = 'rgba(40, 167, 69, 0.9)'; // Green for desktop
+            }
+        }
+
+        updateViewportInfo();
+        window.addEventListener('resize', updateViewportInfo);
+    </script>
+</body>
+</html>

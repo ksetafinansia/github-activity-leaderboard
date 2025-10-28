@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Info Panel Test - Task 13</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 { color: #2c3e50; }
+        h2 { color: #34495e; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        .test-item {
+            margin: 15px 0;
+            padding: 10px;
+            background: #ecf0f1;
+            border-left: 4px solid #3498db;
+        }
+        .pass { border-left-color: #27ae60; background: #d5f4e6; }
+        .fail { border-left-color: #e74c3c; background: #fadbd8; }
+        .info { border-left-color: #f39c12; background: #fef5e7; }
+        code {
+            background: #34495e;
+            color: #ecf0f1;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #2980b9; }
+        button:disabled { background: #95a5a6; cursor: not-allowed; }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        iframe {
+            width: 100%;
+            height: 600px;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Task 13: Data Info Panel Population Logic Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Overview</h2>
+        <p>This test verifies the implementation of task 13: Data info panel population logic</p>
+        <div class="test-item info">
+            <strong>Requirements being tested:</strong>
+            <ul>
+                <li>4.3 - Display methodology for PRs Opened</li>
+                <li>4.4 - Display methodology for PRs Merged</li>
+                <li>4.5 - Display methodology for Comments</li>
+                <li>4.6 - Show GitHub API endpoints</li>
+                <li>4.7 - Display repository name</li>
+                <li>4.8 - Display start date</li>
+                <li>4.9 - Display last updated timestamp</li>
+                <li>4.10 - Display next refresh time</li>
+                <li>4.11 - Show total PRs, comments, and contributors</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>Manual Test Instructions</h2>
+        <div class="test-item">
+            <strong>Step 1:</strong> Open the application in the iframe below
+        </div>
+        <div class="test-item">
+            <strong>Step 2:</strong> Click the "Data Collection Info" button (with ℹ️ icon)
+        </div>
+        <div class="test-item">
+            <strong>Step 3:</strong> Verify the panel expands and shows all information
+        </div>
+        <div class="test-item">
+            <strong>Step 4:</strong> Check that all fields are populated (not "Loading...")
+        </div>
+        <div class="test-item">
+            <strong>Step 5:</strong> Click the button again to verify it collapses
+        </div>
+        <div class="test-item">
+            <strong>Step 6:</strong> Test the "Refresh Data Now" button
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>Automated Checks</h2>
+        <button onclick="runTests()">Run Automated Tests</button>
+        <div id="test-results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Live Application</h2>
+        <iframe id="app-frame" src="http://localhost:3000"></iframe>
+    </div>
+
+    <script>
+        async function runTests() {
+            const resultsDiv = document.getElementById('test-results');
+            resultsDiv.innerHTML = '<p>Running tests...</p>';
+            
+            const results = [];
+            
+            try {
+                // Test 1: Check if API returns data with required fields
+                const response = await fetch('http://localhost:3000/api/leaderboard');
+                const data = await response.json();
+                
+                results.push({
+                    name: 'API returns leaderboard data',
+                    pass: response.ok && data !== null,
+                    details: response.ok ? 'API responded successfully' : 'API request failed'
+                });
+                
+                results.push({
+                    name: 'Repository field exists',
+                    pass: data.hasOwnProperty('repository'),
+                    details: data.repository ? `Repository: ${data.repository}` : 'Repository field missing'
+                });
+                
+                results.push({
+                    name: 'Start date field exists',
+                    pass: data.hasOwnProperty('startDate'),
+                    details: data.startDate ? `Start date: ${data.startDate}` : 'Start date field missing'
+                });
+                
+                results.push({
+                    name: 'Last updated field exists',
+                    pass: data.hasOwnProperty('lastUpdated'),
+                    details: data.lastUpdated ? `Last updated: ${data.lastUpdated}` : 'Last updated field missing'
+                });
+                
+                results.push({
+                    name: 'Raw data exists for recalculation',
+                    pass: data.hasOwnProperty('rawData') && data.rawData !== null,
+                    details: data.rawData ? 'Raw data available' : 'Raw data missing'
+                });
+                
+                if (data.rawData) {
+                    results.push({
+                        name: 'Raw data contains pull requests',
+                        pass: Array.isArray(data.rawData.pullRequests),
+                        details: data.rawData.pullRequests ? `${data.rawData.pullRequests.length} PRs` : 'No PR data'
+                    });
+                    
+                    results.push({
+                        name: 'Raw data contains comments',
+                        pass: Array.isArray(data.rawData.comments),
+                        details: data.rawData.comments ? `${data.rawData.comments.length} comments` : 'No comment data'
+                    });
+                }
+                
+                // Test 2: Check if HTML elements exist
+                const iframe = document.getElementById('app-frame');
+                await new Promise(resolve => setTimeout(resolve, 2000)); // Wait for iframe to load
+                
+                try {
+                    const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                    
+                    const elements = {
+                        'Toggle button': 'toggle-data-info',
+                        'Info content': 'data-info-content',
+                        'Repository field': 'info-repo',
+                        'Start date field': 'info-start-date',
+                        'Last updated field': 'info-last-updated',
+                        'Next refresh field': 'info-next-refresh',
+                        'Total PRs field': 'info-total-prs',
+                        'Total comments field': 'info-total-comments',
+                        'Total contributors field': 'info-total-contributors',
+                        'Manual refresh button': 'manual-refresh'
+                    };
+                    
+                    for (const [name, id] of Object.entries(elements)) {
+                        const element = iframeDoc.getElementById(id);
+                        results.push({
+                            name: `${name} element exists`,
+                            pass: element !== null,
+                            details: element ? 'Element found' : 'Element not found'
+                        });
+                    }
+                    
+                    // Test 3: Check if methodology text is present
+                    const methodologyList = iframeDoc.querySelector('.methodology-list');
+                    if (methodologyList) {
+                        const text = methodologyList.textContent;
+                        results.push({
+                            name: 'PRs Opened methodology present',
+                            pass: text.includes('PRs Opened') && text.includes('created by the contributor'),
+                            details: 'Methodology text found'
+                        });
+                        
+                        results.push({
+                            name: 'PRs Merged methodology present',
+                            pass: text.includes('PRs Merged') && text.includes('merged by the contributor'),
+                            details: 'Methodology text found'
+                        });
+                        
+                        results.push({
+                            name: 'Comments methodology present',
+                            pass: text.includes('Comments') && text.includes('PR review comments'),
+                            details: 'Methodology text found'
+                        });
+                    }
+                    
+                    // Test 4: Check if API endpoints are listed
+                    const apiList = iframeDoc.querySelector('.api-list');
+                    if (apiList) {
+                        const text = apiList.textContent;
+                        results.push({
+                            name: 'GitHub API endpoints listed',
+                            pass: text.includes('/repos/') && text.includes('/pulls') && text.includes('/comments'),
+                            details: 'API endpoints found'
+                        });
+                    }
+                    
+                } catch (e) {
+                    results.push({
+                        name: 'Access iframe content',
+                        pass: false,
+                        details: 'Cannot access iframe (CORS or loading issue)'
+                    });
+                }
+                
+            } catch (error) {
+                results.push({
+                    name: 'Test execution',
+                    pass: false,
+                    details: `Error: ${error.message}`
+                });
+            }
+            
+            // Display results
+            let html = '<div class="result">';
+            html += `<h3>Test Results (${results.filter(r => r.pass).length}/${results.length} passed)</h3>`;
+            
+            results.forEach(result => {
+                const className = result.pass ? 'pass' : 'fail';
+                html += `
+                    <div class="test-item ${className}">
+                        <strong>${result.pass ? '✓' : '✗'} ${result.name}</strong><br>
+                        <small>${result.details}</small>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            resultsDiv.innerHTML = html;
+        }
+        
+        // Auto-run tests after page loads
+        window.addEventListener('load', () => {
+            setTimeout(runTests, 3000);
+        });
+    </script>
+</body>
+</html>

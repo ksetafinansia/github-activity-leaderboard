@@ -44,17 +44,26 @@ async function loadLeaderboard() {
 /**
  * Save leaderboard data to JSON file
  * @param {Object} data - Leaderboard data to save
+ * @param {Object} rawData - Raw GitHub data (pullRequests and comments) for client-side filtering
+ * @param {string} repository - Repository name in format "owner/repo"
  * @returns {Promise<void>}
  */
-async function saveLeaderboard(data) {
+async function saveLeaderboard(data, rawData = null, repository = null) {
   try {
     // Ensure data directory exists
     await fs.mkdir(DATA_DIR, { recursive: true });
     
+    // Combine leaderboard data with raw data and repository info
+    const combinedData = {
+      ...data,
+      rawData: rawData || null,
+      repository: repository || null
+    };
+    
     // Write data to file with pretty formatting
     await fs.writeFile(
       LEADERBOARD_FILE,
-      JSON.stringify(data, null, 2),
+      JSON.stringify(combinedData, null, 2),
       'utf8'
     );
   } catch (error) {

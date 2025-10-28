@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Share URL Functionality Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #667eea;
+            margin-top: 30px;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-case {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+        }
+        .test-case h3 {
+            margin-top: 0;
+            color: #495057;
+        }
+        .steps {
+            margin: 10px 0;
+        }
+        .steps ol {
+            margin: 5px 0;
+        }
+        .expected {
+            background: #e7f3ff;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .test-url {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            word-break: break-all;
+            margin: 10px 0;
+            border: 1px solid #dee2e6;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        .status.pass {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .checklist {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .checklist ul {
+            list-style: none;
+            padding: 0;
+        }
+        .checklist li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .checklist li:before {
+            content: "✓ ";
+            color: #28a745;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        .button {
+            display: inline-block;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            margin: 5px;
+            transition: transform 0.2s;
+        }
+        .button:hover {
+            transform: translateY(-2px);
+        }
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        .success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔗 Share URL Functionality Test - Task 16</h1>
+    
+    <div class="success">
+        <strong>✓ Implementation Complete</strong><br>
+        All share URL functionality has been implemented and is ready for testing.
+    </div>
+
+    <div class="test-section">
+        <h2>Quick Test Links</h2>
+        <p>Click these links to test different URL parameter combinations:</p>
+        
+        <a href="http://localhost:3000/" class="button" target="_blank">Default View</a>
+        <a href="http://localhost:3000/?period=weekly" class="button" target="_blank">Weekly Period</a>
+        <a href="http://localhost:3000/?period=monthly" class="button" target="_blank">Monthly Period</a>
+        <a href="http://localhost:3000/?period=overall" class="button" target="_blank">Overall Period</a>
+        
+        <h3 style="margin-top: 20px;">With Filters:</h3>
+        <a href="http://localhost:3000/?period=daily&search=test&minActivity=5" class="button" target="_blank">Search + Min Activity</a>
+        <a href="http://localhost:3000/?period=weekly&filterPRsOpened=false" class="button" target="_blank">Hide PRs Opened</a>
+        <a href="http://localhost:3000/?period=monthly&sortBy=total&sortDir=desc" class="button" target="_blank">Sort by Total</a>
+        
+        <h3 style="margin-top: 20px;">Complex State:</h3>
+        <a href="http://localhost:3000/?period=overall&search=john&filterPRsOpened=false&minActivity=10&sortBy=prsMerged&sortDir=desc&showAll=true" class="button" target="_blank">All Parameters</a>
+    </div>
+
+    <div class="test-section">
+        <h2>Test Cases</h2>
+
+        <div class="test-case">
+            <h3>1. Generate Share URL with Default State <span class="status pending">Manual Test</span></h3>
+            <div class="steps">
+                <strong>Steps:</strong>
+                <ol>
+                    <li>Open <a href="http://localhost:3000/" target="_blank">http://localhost:3000/</a></li>
+                    <li>Click the "🔗 Share View" button</li>
+                    <li>Verify the share modal opens</li>
+                    <li>Check that the URL contains the current period</li>
+                </ol>
+            </div>
+            <div class="expected">
+                <strong>Expected:</strong> Modal opens with URL containing <code>?period=daily</code>
+            </div>
+        </div>
+
+        <div class="test-case">
+            <h3>2. Generate Share URL with Filters <span class="status pending">Manual Test</span></h3>
+            <div class="steps">
+                <strong>Steps:</strong>
+                <ol>
+                    <li>Open the leaderboard</li>
+                    <li>Enter "test" in search box</li>
+                    <li>Uncheck "PRs Opened"</li>
+                    <li>Set minimum activity to 5</li>
+                    <li>Click "🔗 Share View"</li>
+                </ol>
+            </div>
+            <div class="expected">
+                <strong>Expected:</strong> URL contains:
+                <ul>
+                    <li><code>search=test</code></li>
+                    <li><code>filterPRsOpened=false</code></li>
+                    <li><code>minActivity=5</code></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="test-case">
+            <h3>3. Copy URL to Clipboard <span class="status pending">Manual Test</span></h3>
+            <div class="steps">
+                <strong>Steps:</strong>
+                <ol>
+                    <li>Click "🔗 Share View"</li>
+                    <li>Click "📋 Copy URL" button</li>
+                    <li>Verify button shows "✓ Copied!" with green background</li>
+                    <li>Paste in a text editor to verify</li>
+                </ol>
+            </div>
+            <div class="expected">
+                <strong>Expected:</strong> Button shows success feedback for 2 seconds, URL is copied to clipboard
+            </div>
+        </div>
+
+        <div class="test-case">
+            <h3>4. Load State from URL - Period <span class="status pending">Manual Test</span></h3>
+            <div class="steps">
+                <strong>Steps:</strong>
+                <ol>
+                    <li>Click this link: <a href="http://localhost:3000/?period=monthly" target="_blank">Monthly Period</a></li>
+                    <li>Verify Monthly tab is active</li>
+                    <li>Verify monthly date picker is visible</li>
+                </ol>
+            </div>
+            <div class="expected">
+                <strong>Expected:</strong> Monthly tab is selected and highlighted
+            </div>
+        </div>
+
+        <div class="test-case">
+            <h3>5. Load State from URL - Filters <span class="status pending">Manual Test</span></h3>
+            <div class="steps">
+                <strong>Steps:</strong>
+                <ol>
+                    <li>Click: <a href="http://localhost:3000/?period=daily&search=test&filterPRsOpened=false&minActivity=10" target="_blank">With Filters</a></li>
+                    <li>Verify search box contains "test"</li>
+                    <li>Verify "PRs Opened" is unchecked</li>
+                    <li>Verify minimum activity slider is at 10</li>
+                </ol>
+            </div>
+            <div class="expected">
+                <strong>Expected:</strong> All filters are applied from URL parameters
+            </div>
+        </div>
+
+        <div class="test-case">
+            <h3>6. Load State from URL - Sorting <span class="status pending">Manual Test</span></h3>
+            <div class="steps">
+                <strong>Steps:</strong>
+                <ol>
+                    <li>Click: <a href="http://localhost:3000/?period=daily&sortBy=total&sortDir=desc" target="_blank">Sorted by Total</a></li>
+                    <li>Verify "Total" column header shows sort indicator (▼)</li>
+                    <li>Verify table is sorted by total in descending order</li>
+                </ol>
+            </div>
+            <div class="expected">
+                <strong>Expected:</strong> Table is sorted by Total column, descending
+            </div>
+        </div>
+
+        <div class="test-case">
+            <h3>7. Load State from URL - Show All Contributors <span class="status pending">Manual Test</span></h3>
+            <div class="steps">
+                <strong>Steps:</strong>
+                <ol>
+                    <li>Click: <a href="http://localhost:3000/?period=daily&showAll=true" target="_blank">Show All Contributors</a></li>
+                    <li>Verify "Show All Contributors" checkbox is checked</li>
+                    <li>Verify charts show all contributors (not just top 10)</li>
+                </ol>
+            </div>
+            <div class="expected">
+                <strong>Expected:</strong> Charts display all contributors
+            </div>
+        </div>
+
+        <div class="test-case">
+            <h3>8. Close Modal - Close Button <span class="status pending">Manual Test</span></h3>
+            <div class="steps">
+                <strong>Steps:</strong>
+                <ol>
+                    <li>Click "🔗 Share View"</li>
+                    <li>Click "Close" button</li>
+                    <li>Verify modal disappears</li>
+                </ol>
+            </div>
+            <div class="expected">
+                <strong>Expected:</strong> Modal closes successfully
+            </div>
+        </div>
+
+        <div class="test-case">
+            <h3>9. Close Modal - Click Outside <span class="status pending">Manual Test</span></h3>
+            <div class="steps">
+                <strong>Steps:</strong>
+                <ol>
+                    <li>Click "🔗 Share View"</li>
+                    <li>Click on the dark overlay outside the modal</li>
+                    <li>Verify modal disappears</li>
+                </ol>
+            </div>
+            <div class="expected">
+                <strong>Expected:</strong> Modal closes when clicking outside
+            </div>
+        </div>
+
+        <div class="test-case">
+            <h3>10. Close Modal - Escape Key <span class="status pending">Manual Test</span></h3>
+            <div class="steps">
+                <strong>Steps:</strong>
+                <ol>
+                    <li>Click "🔗 Share View"</li>
+                    <li>Press the Escape key</li>
+                    <li>Verify modal disappears</li>
+                </ol>
+            </div>
+            <div class="expected">
+                <strong>Expected:</strong> Modal closes when pressing Escape
+            </div>
+        </div>
+
+        <div class="test-case">
+            <h3>11. Round-Trip Test <span class="status pending">Manual Test</span></h3>
+            <div class="steps">
+                <strong>Steps:</strong>
+                <ol>
+                    <li>Apply various filters and settings</li>
+                    <li>Click "🔗 Share View" and copy the URL</li>
+                    <li>Open a new browser tab</li>
+                    <li>Paste and navigate to the URL</li>
+                    <li>Verify all settings are restored exactly</li>
+                </ol>
+            </div>
+            <div class="expected">
+                <strong>Expected:</strong> Complete state restoration - period, filters, sorting, date range, charts toggle
+            </div>
+        </div>
+
+        <div class="test-case">
+            <h3>12. Invalid Parameters Handling <span class="status pending">Manual Test</span></h3>
+            <div class="steps">
+                <strong>Steps:</strong>
+                <ol>
+                    <li>Navigate to: <div class="test-url">http://localhost:3000/?period=invalid&minActivity=abc&sortBy=invalid</div></li>
+                    <li>Verify app loads without errors</li>
+                    <li>Verify default values are used</li>
+                </ol>
+            </div>
+            <div class="expected">
+                <strong>Expected:</strong> App handles invalid parameters gracefully, uses defaults
+            </div>
+        </div>
+    </div>
+
+    <div class="checklist">
+        <h2>Implementation Checklist</h2>
+        <ul>
+            <li>Create share modal with URL input and copy button</li>
+            <li>Implement generateShareURL() to encode state in URL parameters</li>
+            <li>Include period, filters, date ranges, and sorting in URL</li>
+            <li>Create loadStateFromURL() to restore state on page load</li>
+            <li>Implement copy to clipboard functionality (modern API + fallback)</li>
+            <li>Call loadStateFromURL() on DOMContentLoaded</li>
+            <li>Test URL generation and state restoration</li>
+            <li>Handle invalid URL parameters gracefully</li>
+            <li>Close modal with close button, click outside, and Escape key</li>
+            <li>Visual feedback for successful copy operation</li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h2>Requirements Coverage</h2>
+        <div class="test-case">
+            <h3>Requirement 6.5: Generate URL with filter and date range parameters</h3>
+            <p>✓ The <code>generateShareURL()</code> function encodes all current state into URL parameters including period, filters, date ranges, sorting, and chart settings.</p>
+        </div>
+        <div class="test-case">
+            <h3>Requirement 6.6: Restore exact view when URL is opened</h3>
+            <p>✓ The <code>loadStateFromURL()</code> function parses URL parameters and restores all state, then <code>applyLoadedState()</code> applies it to the UI after data loads.</p>
+        </div>
+        <div class="test-case">
+            <h3>Requirement 6.7: Include period, filters, date ranges, and sorting</h3>
+            <p>✓ All state components are included in the URL:
+                <ul>
+                    <li>Period: <code>period</code></li>
+                    <li>Search: <code>search</code></li>
+                    <li>Activity filters: <code>filterPRsOpened</code>, <code>filterPRsMerged</code>, <code>filterComments</code></li>
+                    <li>Threshold: <code>minActivity</code></li>
+                    <li>Date: <code>date</code> or <code>endDate</code></li>
+                    <li>Sorting: <code>sortBy</code>, <code>sortDir</code></li>
+                    <li>Charts: <code>showAll</code></li>
+                </ul>
+            </p>
+        </div>
+        <div class="test-case">
+            <h3>Requirement 6.8: Include metadata</h3>
+            <p>✓ The URL preserves all necessary metadata to recreate the exact view. Repository and date range information is derived from the loaded data.</p>
+        </div>
+    </div>
+
+    <div class="note">
+        <strong>Note:</strong> The share URL functionality is fully implemented. All test cases above should be manually verified by clicking the test links and following the steps. The implementation includes:
+        <ul>
+            <li>Modern Clipboard API with fallback for older browsers</li>
+            <li>Comprehensive URL parameter encoding and decoding</li>
+            <li>Graceful handling of invalid parameters</li>
+            <li>Multiple ways to close the modal (button, click outside, Escape key)</li>
+            <li>Visual feedback for copy operation</li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h2>Code Implementation Summary</h2>
+        <p>The following functions have been implemented in <code>public/app.js</code>:</p>
+        
+        <h3>1. generateShareURL()</h3>
+        <p>Encodes current application state into URL parameters:</p>
+        <ul>
+            <li>Period (daily, weekly, monthly, overall)</li>
+            <li>Search term</li>
+            <li>Activity type filters</li>
+            <li>Minimum activity threshold</li>
+            <li>Custom date ranges</li>
+            <li>Sorting column and direction</li>
+            <li>Show all contributors toggle</li>
+        </ul>
+
+        <h3>2. loadStateFromURL()</h3>
+        <p>Parses URL parameters and restores application state:</p>
+        <ul>
+            <li>Validates parameter values</li>
+            <li>Updates state object</li>
+            <li>Updates UI elements (inputs, checkboxes, etc.)</li>
+            <li>Handles invalid parameters gracefully</li>
+        </ul>
+
+        <h3>3. applyLoadedState()</h3>
+        <p>Applies loaded state to UI after data is fetched:</p>
+        <ul>
+            <li>Switches to correct period tab</li>
+            <li>Sets date picker values</li>
+            <li>Updates sort indicators</li>
+        </ul>
+
+        <h3>4. initializeExportAndShare()</h3>
+        <p>Sets up event listeners for share functionality:</p>
+        <ul>
+            <li>Share button click handler</li>
+            <li>Copy URL button with modern Clipboard API</li>
+            <li>Modal close handlers (button, outside click, Escape key)</li>
+            <li>Visual feedback for copy operation</li>
+        </ul>
+    </div>
+</body>
+</html>

@@ -71,16 +71,13 @@ class CalculatorService {
       return contributors.get(username);
     };
 
-    // Count PRs opened
+    // Count PRs opened and merged
     filteredPRs.forEach(pr => {
       const contributor = getContributor(pr.author);
       contributor.prsOpened++;
-    });
-
-    // Count PRs merged (by the person who merged them)
-    filteredPRs.forEach(pr => {
-      if (pr.merged && pr.mergedBy) {
-        const contributor = getContributor(pr.mergedBy);
+      
+      // Count PR merged - attribute to author when merged is true
+      if (pr.merged) {
         contributor.prsMerged++;
       }
     });

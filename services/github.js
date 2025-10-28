@@ -13,17 +13,30 @@ class GitHubService {
     const [owner, repoName] = repo.split('/');
     this.owner = owner;
     this.repo = repoName;
+    this.fullRepo = repo; // Store full repo name for reference
+  }
+
+  /**
+   * Returns the full repository name in format "owner/repo"
+   * @returns {string} Repository name
+   */
+  getRepository() {
+    return this.fullRepo;
   }
 
   /**
    * Fetches all pull requests with pagination
+   * @param {string} startDate - ISO date string to filter PRs from (e.g., '2024-10-01')
    * @returns {Promise<Array>} Array of PR objects with relevant metadata
    */
-  async fetchAllPullRequests() {
+  async fetchAllPullRequests(startDate = '2024-10-01') {
     try {
       const allPRs = [];
       let page = 1;
       const perPage = 100;
+      const filterDate = new Date(startDate);
+
+      console.log(`Fetching PRs created on or after ${startDate}...`);
 
       while (true) {
         const response = await this.octokit.pulls.list({
@@ -40,17 +53,29 @@ class GitHubService {
           break;
         }
 
-        // Extract relevant PR data
-        const prs = response.data.map(pr => ({
-          number: pr.number,
-          author: pr.user.login,
-          createdAt: pr.created_at,
-          mergedBy: pr.merged_by ? pr.merged_by.login : null,
-          mergedAt: pr.merged_at,
-          merged: pr.merged_at !== null
-        }));
+        // Extract relevant PR data and filter by date
+        const prs = response.data
+          .filter(pr => {
+            const createdDate = new Date(pr.created_at);
+            return createdDate >= filterDate;
+          })
+          .map(pr => ({
+            number: pr.number,
+            author: pr.user.login,
+            createdAt: pr.created_at,
+            mergedBy: pr.merged_by ? pr.merged_by.login : null,
+            mergedAt: pr.merged_at,
+            merged: pr.merged_at !== null
+          }));
 
         allPRs.push(...prs);
+
+        // If we got PRs older than our filter date, we can stop
+        const oldestPRDate = new Date(response.data[response.data.length - 1].created_at);
+        if (oldestPRDate < filterDate) {
+          console.log(`Reached PRs older than ${startDate}, stopping pagination`);
+          break;
+        }
 
         // Check if we've reached the last page
         if (response.data.length < perPage) {
@@ -60,7 +85,7 @@ class GitHubService {
         page++;
       }
 
-      console.log(`Fetched ${allPRs.length} pull requests`);
+      console.log(`Fetched ${allPRs.length} pull requests (from ${startDate} onwards)`);
       return allPRs;
 
     } catch (error) {
@@ -127,22 +152,32 @@ class GitHubService {
 
   /**
    * Orchestrates full data collection from GitHub
+   * @param {string} startDate - ISO date string to filter data from (e.g., '2024-10-01')
    * @returns {Promise<Object>} Object containing pullRequests and comments arrays
    */
-  async collectActivityData() {
+  async collectActivityData(startDate = '2024-10-01') {
     try {
-      console.log(`Starting data collection for ${this.owner}/${this.repo}...`);
+      console.log(`Starting data collection for ${this.owner}/${this.repo} from ${startDate}...`);
       
-      // Fetch all pull requests
-      const pullRequests = await this.fetchAllPullRequests();
+      const filterDate = new Date(startDate);
+      
+      // Fetch all pull requests from start date onwards
+      const pullRequests = await this.fetchAllPullRequests(startDate);
 
-      // Fetch comments for each PR
+      // Fetch comments for each PR and filter by date
       const allComments = [];
       let processedCount = 0;
 
       for (const pr of pullRequests) {
         const comments = await this.fetchPRComments(pr.number);
-        allComments.push(...comments);
+        
+        // Filter comments to only include those from start date onwards
+        const filteredComments = comments.filter(comment => {
+          const commentDate = new Date(comment.createdAt);
+          return commentDate >= filterDate;
+        });
+        
+        allComments.push(...filteredComments);
         
         processedCount++;
         if (processedCount % 10 === 0) {
@@ -153,7 +188,7 @@ class GitHubService {
         await new Promise(resolve => setTimeout(resolve, 100));
       }
 
-      console.log(`Data collection complete. ${pullRequests.length} PRs, ${allComments.length} comments`);
+      console.log(`Data collection complete. ${pullRequests.length} PRs, ${allComments.length} comments (from ${startDate} onwards)`);
 
       return {
         pullRequests,

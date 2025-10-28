@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>🏆 GitHub Activity Leaderboard</title>
   <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
   <div class="container">
@@ -20,26 +21,242 @@
       <button class="tab" data-period="overall">Overall</button>
     </div>
     
+    <div class="date-range-selector" id="date-range-selector">
+      <!-- Daily: Single date picker -->
+      <div class="date-picker daily-picker active" data-period="daily">
+        <label for="daily-date">Select Date:</label>
+        <input type="date" id="daily-date" aria-label="Select daily date">
+        <button class="reset-date" data-period="daily">Today</button>
+      </div>
+      
+      <!-- Weekly: Week picker -->
+      <div class="date-picker weekly-picker" data-period="weekly">
+        <label for="weekly-date">Select Week:</label>
+        <input type="week" id="weekly-date" aria-label="Select week">
+        <button class="reset-date" data-period="weekly">This Week</button>
+      </div>
+      
+      <!-- Monthly: Month picker -->
+      <div class="date-picker monthly-picker" data-period="monthly">
+        <label for="monthly-date">Select Month:</label>
+        <input type="month" id="monthly-date" aria-label="Select month">
+        <button class="reset-date" data-period="monthly">This Month</button>
+      </div>
+      
+      <!-- Overall: Date range -->
+      <div class="date-picker overall-picker" data-period="overall">
+        <div class="date-range-group">
+          <div class="date-field">
+            <label>From:</label>
+            <span id="overall-start-date" class="date-display">Loading...</span>
+          </div>
+          <div class="date-field">
+            <label for="overall-end-date">To:</label>
+            <input type="date" id="overall-end-date" aria-label="Select end date">
+          </div>
+        </div>
+        <button class="reset-date" data-period="overall">Now</button>
+      </div>
+    </div>
+    
     <div class="loading-indicator" id="loading">
       <div class="spinner"></div>
       <p>Loading leaderboard data...</p>
+    </div>
+    
+    <div class="filter-panel" id="filter-panel">
+      <div class="filter-row">
+        <input type="text" id="search-filter" placeholder="Search contributors..." aria-label="Search contributors">
+        <button id="clear-filters" class="clear-btn">Clear Filters</button>
+      </div>
+      
+      <div class="filter-row">
+        <label class="filter-checkbox">
+          <input type="checkbox" id="filter-prs-opened" checked>
+          <span>PRs Opened</span>
+        </label>
+        <label class="filter-checkbox">
+          <input type="checkbox" id="filter-prs-merged" checked>
+          <span>PRs Merged</span>
+        </label>
+        <label class="filter-checkbox">
+          <input type="checkbox" id="filter-comments" checked>
+          <span>Comments</span>
+        </label>
+      </div>
+      
+      <div class="filter-row">
+        <label for="activity-threshold" class="threshold-label">
+          Min Activity: <span id="threshold-value">0</span>
+        </label>
+        <input type="range" id="activity-threshold" min="0" max="100" value="0" aria-label="Minimum activity threshold">
+      </div>
+      
+      <div class="filter-stats">
+        Showing <span id="visible-count">0</span> of <span id="total-count">0</span> contributors
+      </div>
+    </div>
+    
+    <div class="charts-section" id="charts-section">
+      <div class="chart-controls">
+        <h3>Merge Activity Summary</h3>
+        <label class="toggle-label">
+          <input type="checkbox" id="show-all-contributors">
+          Show All Contributors (default: Top 10)
+        </label>
+      </div>
+      
+      <div class="charts-container">
+        <div class="chart-wrapper">
+          <h4>PRs Merged by Contributor</h4>
+          <canvas id="merge-bar-chart"></canvas>
+        </div>
+        
+        <div class="chart-wrapper">
+          <h4>Merge Distribution</h4>
+          <canvas id="merge-pie-chart"></canvas>
+        </div>
+      </div>
+    </div>
+    
+    <div class="data-info-panel">
+      <button class="toggle-info" id="toggle-data-info">
+        <span class="icon">ℹ️</span>
+        <span class="info-text">Data Collection Info</span>
+        <span class="arrow">▼</span>
+      </button>
+      
+      <div class="info-content" id="data-info-content">
+        <div class="info-section">
+          <h4>Data Collection Methodology</h4>
+          <ul class="methodology-list">
+            <li><strong>PRs Opened:</strong> Pull requests created by the contributor</li>
+            <li><strong>PRs Merged:</strong> Pull requests merged by the contributor (as the merger)</li>
+            <li><strong>Comments:</strong> PR review comments and issue comments made by the contributor</li>
+          </ul>
+        </div>
+        
+        <div class="info-section">
+          <h4>Data Sources</h4>
+          <table class="info-table">
+            <tr>
+              <td>Repository:</td>
+              <td><strong id="info-repo">Loading...</strong></td>
+            </tr>
+            <tr>
+              <td>Start Date:</td>
+              <td><strong id="info-start-date">Loading...</strong></td>
+            </tr>
+            <tr>
+              <td>Last Updated:</td>
+              <td><strong id="info-last-updated">Loading...</strong></td>
+            </tr>
+            <tr>
+              <td>Next Refresh:</td>
+              <td><strong id="info-next-refresh">Loading...</strong></td>
+            </tr>
+          </table>
+        </div>
+        
+        <div class="info-section">
+          <h4>GitHub API Endpoints</h4>
+          <ul class="api-list">
+            <li><code>GET /repos/{owner}/{repo}/pulls</code> - Fetch all pull requests</li>
+            <li><code>GET /repos/{owner}/{repo}/pulls/{number}/comments</code> - Fetch PR comments</li>
+            <li><code>GET /repos/{owner}/{repo}/issues/{number}/comments</code> - Fetch issue comments</li>
+          </ul>
+        </div>
+        
+        <div class="info-section">
+          <h4>Data Summary</h4>
+          <table class="info-table">
+            <tr>
+              <td>Total PRs Analyzed:</td>
+              <td><strong id="info-total-prs">Loading...</strong></td>
+            </tr>
+            <tr>
+              <td>Total Comments Analyzed:</td>
+              <td><strong id="info-total-comments">Loading...</strong></td>
+            </tr>
+            <tr>
+              <td>Total Contributors:</td>
+              <td><strong id="info-total-contributors">Loading...</strong></td>
+            </tr>
+          </table>
+        </div>
+        
+        <div class="info-section refresh-section">
+          <button class="refresh-button" id="manual-refresh">
+            🔄 Refresh Data Now
+          </button>
+          <p class="refresh-note">Note: Data automatically refreshes every 30 minutes</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="action-buttons">
+      <button id="export-btn" class="action-button">
+        📥 Export
+      </button>
+      <button id="share-btn" class="action-button">
+        🔗 Share View
+      </button>
     </div>
     
     <div class="leaderboard-container" id="leaderboard-container">
       <table id="leaderboard">
         <thead>
           <tr>
-            <th>Rank</th>
-            <th>Contributor</th>
-            <th>PRs Opened</th>
-            <th>PRs Merged</th>
-            <th>Comments</th>
+            <th data-sort="rank" class="sortable">
+              Rank <span class="sort-indicator"></span>
+            </th>
+            <th data-sort="username" class="sortable">
+              Contributor <span class="sort-indicator"></span>
+            </th>
+            <th data-sort="prsOpened" class="sortable">
+              PRs Opened <span class="sort-indicator"></span>
+            </th>
+            <th data-sort="prsMerged" class="sortable">
+              PRs Merged <span class="sort-indicator"></span>
+            </th>
+            <th data-sort="comments" class="sortable">
+              Comments <span class="sort-indicator"></span>
+            </th>
+            <th data-sort="total" class="sortable">
+              Total <span class="sort-indicator"></span>
+            </th>
           </tr>
         </thead>
         <tbody id="leaderboard-body">
           <!-- Populated by JavaScript -->
         </tbody>
       </table>
+    </div>
+    
+    <!-- Export Modal -->
+    <div id="export-modal" class="modal">
+      <div class="modal-content">
+        <h3>Export Leaderboard Data</h3>
+        <p>Choose a format to export the current filtered data:</p>
+        <div class="modal-buttons">
+          <button class="export-option" data-format="csv">📄 Export as CSV</button>
+          <button class="export-option" data-format="json">📋 Export as JSON</button>
+        </div>
+        <button class="close-modal">Cancel</button>
+      </div>
+    </div>
+    
+    <!-- Share Modal -->
+    <div id="share-modal" class="modal">
+      <div class="modal-content">
+        <h3>Share This View</h3>
+        <p>Copy this URL to share the current view with filters and date range:</p>
+        <input type="text" id="share-url" readonly>
+        <div class="modal-buttons">
+          <button id="copy-url" class="primary-button">📋 Copy URL</button>
+        </div>
+        <button class="close-modal">Close</button>
+      </div>
     </div>
   </div>
   

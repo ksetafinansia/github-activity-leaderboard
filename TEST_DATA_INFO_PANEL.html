@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Info Panel Test</title>
+  <link rel="stylesheet" href="public/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🏆 Data Info Panel Test</h1>
+      <p class="last-updated">Testing the data transparency panel UI</p>
+    </header>
+    
+    <div class="data-info-panel">
+      <button class="toggle-info" id="toggle-data-info">
+        <span class="icon">ℹ️</span>
+        <span class="info-text">Data Collection Info</span>
+        <span class="arrow">▼</span>
+      </button>
+      
+      <div class="info-content" id="data-info-content">
+        <div class="info-section">
+          <h4>Data Collection Methodology</h4>
+          <ul class="methodology-list">
+            <li><strong>PRs Opened:</strong> Pull requests created by the contributor</li>
+            <li><strong>PRs Merged:</strong> Pull requests merged by the contributor (as the merger)</li>
+            <li><strong>Comments:</strong> PR review comments and issue comments made by the contributor</li>
+          </ul>
+        </div>
+        
+        <div class="info-section">
+          <h4>Data Sources</h4>
+          <table class="info-table">
+            <tr>
+              <td>Repository:</td>
+              <td><strong id="info-repo">owner/repo</strong></td>
+            </tr>
+            <tr>
+              <td>Start Date:</td>
+              <td><strong id="info-start-date">2024-10-01</strong></td>
+            </tr>
+            <tr>
+              <td>Last Updated:</td>
+              <td><strong id="info-last-updated">2024-10-02 10:30:00</strong></td>
+            </tr>
+            <tr>
+              <td>Next Refresh:</td>
+              <td><strong id="info-next-refresh">2024-10-02 11:00:00</strong></td>
+            </tr>
+          </table>
+        </div>
+        
+        <div class="info-section">
+          <h4>GitHub API Endpoints</h4>
+          <ul class="api-list">
+            <li><code>GET /repos/{owner}/{repo}/pulls</code> - Fetch all pull requests</li>
+            <li><code>GET /repos/{owner}/{repo}/pulls/{number}/comments</code> - Fetch PR comments</li>
+            <li><code>GET /repos/{owner}/{repo}/issues/{number}/comments</code> - Fetch issue comments</li>
+          </ul>
+        </div>
+        
+        <div class="info-section">
+          <h4>Data Summary</h4>
+          <table class="info-table">
+            <tr>
+              <td>Total PRs Analyzed:</td>
+              <td><strong id="info-total-prs">150</strong></td>
+            </tr>
+            <tr>
+              <td>Total Comments Analyzed:</td>
+              <td><strong id="info-total-comments">450</strong></td>
+            </tr>
+            <tr>
+              <td>Total Contributors:</td>
+              <td><strong id="info-total-contributors">25</strong></td>
+            </tr>
+          </table>
+        </div>
+        
+        <div class="info-section refresh-section">
+          <button class="refresh-button" id="manual-refresh">
+            🔄 Refresh Data Now
+          </button>
+          <p class="refresh-note">Note: Data automatically refreshes every 30 minutes</p>
+        </div>
+      </div>
+    </div>
+    
+    <div style="padding: 30px; text-align: center;">
+      <p>Click the "Data Collection Info" button above to test the toggle functionality.</p>
+    </div>
+  </div>
+  
+  <script>
+    // Simple toggle functionality for testing
+    document.getElementById('toggle-data-info').addEventListener('click', function() {
+      const content = document.getElementById('data-info-content');
+      const button = this;
+      
+      if (content.classList.contains('expanded')) {
+        content.classList.remove('expanded');
+        button.classList.remove('active');
+      } else {
+        content.classList.add('expanded');
+        button.classList.add('active');
+      }
+    });
+    
+    // Test refresh button
+    document.getElementById('manual-refresh').addEventListener('click', function() {
+      this.disabled = true;
+      this.textContent = '⏳ Refreshing...';
+      
+      setTimeout(() => {
+        this.disabled = false;
+        this.textContent = '🔄 Refresh Data Now';
+        alert('Refresh functionality works!');
+      }, 2000);
+    });
+  </script>
+</body>
+</html>
